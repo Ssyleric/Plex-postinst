@@ -1,47 +1,47 @@
-# 📘 README — Sauvegarde et restauration du script Plex `postinst` corrigé
+# 📘 README: Backup and restoration of the corrected Plex `postinst` script
 
-## 📂️ Objectif
+## 📂️ Objective
 
-Ce fichier décrit :
+This file describes:
 
-* ✅ Comment **sauvegarder** le script corrigé (`postinst`) de `plexmediaserver`
-* ♻️ Comment le **restaurer automatiquement** si Plex est à nouveau cassé après un `apt upgrade`
+* ✅ How to **back up** the corrected script (`postinst`) of `plexmediaserver`
+* ♻️ How to **restore it automatically** if Plex is broken again after an `apt upgrade`
 
-### ⚠️ Pourquoi Plex est cassé ?
+### ⚠️ Why is Plex broken?
 
-Le paquet `.deb` officiel de Plex comporte un script `postinst` mal conçu :
+The official `.deb` package of Plex contains a badly designed `postinst` script:
 
-* Il fait des comparaisons `-eq`, `-gt`, `=` sur des variables non initialisées
-* Il échoue silencieusement avec des erreurs comme `[: -eq: unary operator expected]` ou `usermod: user '' does not exist`
-* Il termine par `exit 255` même après une installation réussie
+* It makes `-eq`, `-gt`, `=` comparisons on uninitialized variables
+* It fails silently with errors such as `[: -eq: unary operator expected]` or `usermod: user '' does not exist`
+* It ends with `exit 255` even after a successful installation
 
-Ce README documente le correctif appliqué pour rendre l’installation fonctionnelle malgré ces défauts.
+This README documents the correction applied to make the installation functional despite these defects.
 
 ---
 
-## ✅ 1. Sauvegarde du script `postinst` corrigé
+## ✅ 1. Backup of the corrected `postinst` script
 
-Après avoir patché et validé l'installation de Plex, il est **essentiel de sauvegarder la version fonctionnelle du script** :
+After having patched and validated the Plex installation, it is **essential to back up the functional version of the script**:
 
 ```bash
 cp /var/lib/dpkg/info/plexmediaserver.postinst /root/plexmediaserver.postinst.patched
 ```
 
-Ce fichier servira de référence propre pour toutes restaurations futures.
+This file serves as a clean reference for all future restorations.
 
 ---
 
-## 🛠️ 2. Script de restauration automatique
+## 🛠️ 2. Automatic restoration script
 
-Un script est placé dans :
+A script is placed in:
 
 ```bash
 /home/scripts/repatch-plex.sh
 ```
 
-Ce script permet de **restaurer automatiquement le script corrigé** et de relancer la configuration de Plex.
+This script **restores automatically the corrected script** and relaunches the configuration of Plex.
 
-### 📄 Contenu du script
+### 📄 Content of the script
 
 ```bash
 #!/bin/bash
@@ -65,7 +65,7 @@ dpkg --configure plexmediaserver
 echo "✅ Script postinst restauré et Plex reconfiguré."
 ```
 
-### ✅ Rendre le script exécutable
+### ✅ Make the script executable
 
 ```bash
 chmod +x /home/scripts/repatch-plex.sh
@@ -73,21 +73,21 @@ chmod +x /home/scripts/repatch-plex.sh
 
 ---
 
-## ♻️ 3. En cas de mise à jour future cassée
+## ♻️ 3. In case of a future broken update
 
-Si `apt upgrade` brise de nouveau Plex (`exit 255`, erreurs de script, etc.) :
+If `apt upgrade` breaks Plex again (`exit 255`, script errors, etc.):
 
 ```bash
 bash /home/scripts/repatch-plex.sh
 ```
 
-Cela restaure immédiatement un `plexmediaserver` fonctionnel sans perte de données ni réinstallation.
+This immediately restores a functional `plexmediaserver` without data loss or reinstallation.
 
 ---
 
-## 🔒 4. Protection recommandée
+## 🔒 4. Recommended protection
 
-Pour éviter qu’APT ne casse à nouveau Plex automatiquement :
+To prevent APT from breaking Plex again automatically:
 
 ```bash
 apt-mark hold plexmediaserver
@@ -95,12 +95,12 @@ apt-mark hold plexmediaserver
 
 ---
 
-## 📦 Fichiers en jeu
+## 📦 Files involved
 
-| Fichier                                       | Rôle                                                         |
+| File | Role |
 | --------------------------------------------- | ------------------------------------------------------------ |
-| `/var/lib/dpkg/info/plexmediaserver.postinst` | Script original utilisé à chaque installation ou mise à jour |
-| `/root/plexmediaserver.postinst.patched`      | Version corrigée et fonctionnelle                            |
-| `/home/scripts/repatch-plex.sh`               | Script de restauration automatique                           |
+| `/var/lib/dpkg/info/plexmediaserver.postinst` | Original script used at each installation or update |
+| `/root/plexmediaserver.postinst.patched` | Corrected and functional version |
+| `/home/scripts/repatch-plex.sh` | Automatic restoration script |
 
 ---
